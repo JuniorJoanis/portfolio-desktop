@@ -317,7 +317,7 @@ function App() {
 const DesktopIcon = ({ icon: Icon, label, onClick }: { icon: any, label: string, onClick: () => void }) => (
   <button 
     onClick={onClick}
-    className="group flex flex-col items-center gap-2 w-20 text-center rounded-lg px-2 py-2 text-slate-300 hover:text-slate-100 hover:bg-white/5 transition-colors duration-200 cursor-pointer"
+    className="group flex flex-col items-center gap-2 w-20 text-center rounded-lg px-2 py-2 text-slate-300 hover:text-slate-100 hover:bg-white/5 transition duration-200 ease-out active:scale-[0.96] cursor-pointer"
   >
     <div className="w-12 h-12 border border-white/10 bg-white/5 rounded-xl flex items-center justify-center">
       <Icon className="text-slate-200" size={28} strokeWidth={1.5} />

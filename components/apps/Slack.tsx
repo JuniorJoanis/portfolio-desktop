@@ -762,7 +762,7 @@ const Slack: React.FC = () => {
                       {msg.reactions && (
                         <div className="flex gap-1 mt-1 flex-wrap">
                             {msg.reactions.map((r, i) => (
-                                <div key={i} className="bg-[#222529] border border-white/10 rounded-full px-1.5 py-0.5 text-[10px] md:text-xs flex items-center gap-1 cursor-pointer hover:bg-white/5 hover:border-white/30 transition-all touch-manipulation">
+                                <div key={i} className="bg-[#222529] border border-white/10 rounded-full px-1.5 py-0.5 text-[10px] md:text-xs flex items-center gap-1 cursor-pointer hover:bg-white/5 hover:border-white/30 transition-colors active:scale-95 touch-manipulation">
                                     <span>{r.emoji}</span>
                                     <span className="text-blue-400 font-medium">{r.count}</span>
                                 </div>
@@ -821,7 +821,7 @@ const Slack: React.FC = () => {
                       {msg.reactions && (
                         <div className="flex gap-1 mt-1 flex-wrap">
                             {msg.reactions.map((r, i) => (
-                                <div key={i} className="bg-[#222529] border border-white/10 rounded-full px-1.5 py-0.5 text-[10px] md:text-xs flex items-center gap-1 cursor-pointer hover:bg-white/5 hover:border-white/30 transition-all touch-manipulation">
+                                <div key={i} className="bg-[#222529] border border-white/10 rounded-full px-1.5 py-0.5 text-[10px] md:text-xs flex items-center gap-1 cursor-pointer hover:bg-white/5 hover:border-white/30 transition-colors active:scale-95 touch-manipulation">
                                     <span>{r.emoji}</span>
                                     <span className="text-blue-400 font-medium">{r.count}</span>
                                 </div>

@@ -162,7 +162,7 @@ const BlogList: React.FC = () => {
                   ))}
                 </div>
                 
-                <div className="flex items-center gap-2 text-stone-900 text-sm font-medium group-hover:gap-4 transition-all" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+                <div className="flex items-center gap-2 text-stone-900 text-sm font-medium group-hover:gap-4 transition-[gap]" style={{ fontFamily: "'DM Sans', sans-serif" }}>
                   <span>Read article</span>
                   <ArrowRight size={16} aria-hidden="true" />
                 </div>

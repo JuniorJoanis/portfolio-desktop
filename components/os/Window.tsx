@@ -140,7 +140,7 @@ const Window: React.FC<WindowProps> = ({
   return (
     <div
       ref={windowRef}
-      className={`absolute flex flex-col bg-[#151A22] border border-white/5 rounded-xl overflow-hidden window-shadow transition-all duration-100 ${
+      className={`app-window absolute flex flex-col bg-[#151A22] border border-white/5 rounded-xl overflow-hidden window-shadow ${
         isMaximized ? 'inset-0 w-full h-[calc(100%-48px)] rounded-none' : ''
       }`}
       style={{

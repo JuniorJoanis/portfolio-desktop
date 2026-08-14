@@ -238,7 +238,7 @@ const BlogPost: React.FC = () => {
             <div className="flex items-center gap-2">
               <button 
                 onClick={shareOnTwitter}
-                className="p-2.5 rounded-lg bg-stone-100 text-stone-500 hover:text-stone-900 hover:bg-stone-200 transition-all"
+                className="p-2.5 rounded-lg bg-stone-100 text-stone-500 hover:text-stone-900 hover:bg-stone-200 transition-colors"
                 title="Share on X"
                 aria-label="Share this article on X (Twitter)"
               >

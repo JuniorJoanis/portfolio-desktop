@@ -47,7 +47,7 @@ const Taskbar: React.FC<TaskbarProps> = ({ windows, activeWindowId, onToggleWind
                     key={win.id}
                     onClick={() => onToggleWindow(win.id)}
                     className={`
-                        group relative h-9 w-9 md:h-10 md:w-10 flex items-center justify-center rounded-lg transition-all flex-shrink-0 touch-manipulation
+                        group relative h-9 w-9 md:h-10 md:w-10 flex items-center justify-center rounded-lg transition duration-150 ease-out active:scale-95 flex-shrink-0 touch-manipulation
                         ${isActive ? 'bg-white/10' : 'hover:bg-white/5 active:bg-white/10'}
                         ${win.isOpen ? 'opacity-100' : 'opacity-50'}
                     `}
@@ -66,7 +66,7 @@ const Taskbar: React.FC<TaskbarProps> = ({ windows, activeWindowId, onToggleWind
         <button
           onClick={() => navigate('/blog')}
           className={`
-            group relative h-9 w-9 md:h-10 md:w-10 flex items-center justify-center rounded-lg transition-all flex-shrink-0 touch-manipulation
+            group relative h-9 w-9 md:h-10 md:w-10 flex items-center justify-center rounded-lg transition duration-150 ease-out active:scale-95 flex-shrink-0 touch-manipulation
             ${isBlogActive ? 'bg-white/10 opacity-100' : 'hover:bg-white/5 active:bg-white/10 opacity-50'}
           `}
           title="Blog"
@@ -82,7 +82,7 @@ const Taskbar: React.FC<TaskbarProps> = ({ windows, activeWindowId, onToggleWind
         <button
           onClick={() => navigate('/')}
           className={`
-            group relative h-9 w-9 md:h-10 md:w-10 flex items-center justify-center rounded-lg transition-all flex-shrink-0 touch-manipulation
+            group relative h-9 w-9 md:h-10 md:w-10 flex items-center justify-center rounded-lg transition duration-150 ease-out active:scale-95 flex-shrink-0 touch-manipulation
             ${isConsultancyActive ? 'bg-white/10 opacity-100' : 'hover:bg-white/5 active:bg-white/10 opacity-50'}
           `}
           title="Consultancy"

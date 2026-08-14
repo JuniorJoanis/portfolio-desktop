@@ -34,14 +34,14 @@ const Hero: React.FC = () => {
         <div className="flex flex-wrap gap-4 animate-fade-in [animation-delay:300ms]">
           <a 
             href="#projects" 
-            className="group flex items-center gap-2 bg-white text-black px-8 py-4 text-sm font-semibold rounded-full hover:bg-accent hover:text-white transition-all shadow-lg shadow-white/5"
+            className="group flex items-center gap-2 bg-white text-black px-8 py-4 text-sm font-semibold rounded-full hover:bg-accent hover:text-white transition duration-200 ease-out active:scale-[0.97] shadow-lg shadow-white/5"
           >
             View Selected Work
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
           </a>
           <a 
             href="#about" 
-            className="flex items-center gap-2 bg-white/5 border border-white/10 text-white px-8 py-4 text-sm font-semibold rounded-full hover:bg-white/10 transition-all"
+            className="flex items-center gap-2 bg-white/5 border border-white/10 text-white px-8 py-4 text-sm font-semibold rounded-full hover:bg-white/10 transition duration-200 ease-out active:scale-[0.97]"
           >
             More About Me
           </a>

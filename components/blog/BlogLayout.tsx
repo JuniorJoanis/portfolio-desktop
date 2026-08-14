@@ -52,7 +52,7 @@ const BlogLayout: React.FC<BlogLayoutProps> = ({ children }) => {
                 href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2.5 text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-lg transition-all"
+                className="p-2.5 text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded-lg transition-colors"
               >
                 {iconMap[social.icon]}
               </a>

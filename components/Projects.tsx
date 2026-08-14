@@ -25,7 +25,7 @@ const Projects: React.FC = () => {
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
         {PROJECTS.map((project) => (
-          <div key={project.id} className="group flex flex-col h-full bg-background border border-white/5 rounded-2xl overflow-hidden hover:shadow-2xl hover:shadow-accent/5 transition-all duration-300 hover:-translate-y-1">
+          <div key={project.id} className="group flex flex-col h-full bg-background border border-white/5 rounded-2xl overflow-hidden hover:shadow-2xl hover:shadow-accent/5 transition duration-300 ease-out hover:-translate-y-1">
             
             <div className="p-8 flex-grow">
                 <div className="flex justify-between items-start mb-6">

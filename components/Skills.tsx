@@ -22,7 +22,7 @@ const Skills: React.FC = () => {
 
       <div className="grid md:grid-cols-3 gap-6">
         {SKILLS.map((group) => (
-          <div key={group.category} className="group bg-surface/50 border border-white/5 hover:border-white/10 rounded-2xl p-8 transition-all hover:bg-surface hover:shadow-xl hover:-translate-y-1">
+          <div key={group.category} className="group bg-surface/50 border border-white/5 hover:border-white/10 rounded-2xl p-8 transition duration-200 ease-out hover:bg-surface hover:shadow-xl hover:-translate-y-1">
             <div className="mb-6 bg-white/5 w-12 h-12 rounded-xl flex items-center justify-center group-hover:bg-white/10 transition-colors">
               {getIcon(group.category)}
             </div>

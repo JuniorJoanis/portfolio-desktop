@@ -88,7 +88,7 @@ function Navbar() {
   }, []);
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ${
       scrolled
         ? 'bg-white/85 backdrop-blur-md border-b border-stone-200/70'
         : 'bg-transparent'
@@ -192,17 +192,17 @@ function HeroSection() {
           {/* Left: copy */}
           <div className="max-w-2xl">
             {/* Headline */}
-            <h1 className={`text-4xl sm:text-5xl xl:text-6xl font-serif font-semibold tracking-tight text-stone-900 leading-[1.08] mb-6 transition-all duration-700 delay-100 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+            <h1 className={`text-4xl sm:text-5xl xl:text-6xl font-serif font-semibold tracking-tight text-stone-900 leading-[1.08] mb-6 transition-[opacity,transform] duration-700 delay-100 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
               {HERO.headline}
             </h1>
 
             {/* Subheadline */}
-            <p className={`text-lg sm:text-xl text-stone-600 leading-relaxed mb-10 max-w-2xl transition-all duration-700 delay-200 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+            <p className={`text-lg sm:text-xl text-stone-600 leading-relaxed mb-10 max-w-2xl transition-[opacity,transform] duration-700 delay-200 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
               {HERO.subheadline}
             </p>
 
             {/* CTAs */}
-            <div className={`flex flex-col sm:flex-row items-start sm:items-center gap-4 transition-all duration-700 delay-300 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+            <div className={`flex flex-col sm:flex-row items-start sm:items-center gap-4 transition-[opacity,transform] duration-700 delay-300 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
               <a
                 href={HERO.ctaUrl}
                 target="_blank"
@@ -224,7 +224,7 @@ function HeroSection() {
 
           {/* Right: portrait */}
           <div
-            className={`relative w-full max-w-[300px] sm:max-w-[340px] lg:max-w-none mx-auto lg:mx-0 transition-all duration-1000 delay-[350ms] ${
+            className={`relative w-full max-w-[300px] sm:max-w-[340px] lg:max-w-none mx-auto lg:mx-0 transition-[opacity,transform] duration-1000 delay-[350ms] ${
               inView ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-6 scale-[0.97]'
             }`}
           >
@@ -270,7 +270,7 @@ function HeroSection() {
         </div>
 
         {/* Stats */}
-        <div className={`mt-20 lg:mt-24 pt-8 border-t border-stone-200/80 flex flex-wrap gap-8 sm:gap-12 transition-all duration-700 delay-[400ms] ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+        <div className={`mt-20 lg:mt-24 pt-8 border-t border-stone-200/80 flex flex-wrap gap-8 sm:gap-12 transition-[opacity,transform] duration-700 delay-[400ms] ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
           {HERO.stats.map((stat) => (
             <div key={stat.label}>
               <div className="text-3xl sm:text-4xl font-semibold text-stone-900">{stat.value}</div>
@@ -291,7 +291,7 @@ function SocialProofSection() {
   return (
     <section className="py-10 sm:py-12">
       <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className={`text-center transition-all duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+        <div className={`text-center transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
           <p className="text-xs sm:text-sm font-semibold text-stone-400 uppercase tracking-[0.25em] mb-6">
             Helping Teams Win Enterprise Clients Like
           </p>
@@ -301,7 +301,7 @@ function SocialProofSection() {
                 <img
                   src={logo.logoUrl}
                   alt={`${logo.name} logo`}
-                  className="h-8 sm:h-10 md:h-12 w-auto max-w-[120px] sm:max-w-[160px] object-contain grayscale opacity-70 transition-all duration-300 group-hover:grayscale-0 group-hover:opacity-100"
+                  className="h-8 sm:h-10 md:h-12 w-auto max-w-[120px] sm:max-w-[160px] object-contain grayscale opacity-70 transition-[filter,opacity] duration-300 group-hover:grayscale-0 group-hover:opacity-100"
                   loading="lazy"
                   decoding="async"
                 />
@@ -323,7 +323,7 @@ function ProblemSection() {
     <section className="py-20 sm:py-28 bg-[#FAFAF9]">
       <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
-        <div className={`max-w-2xl mb-16 transition-all duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+        <div className={`max-w-2xl mb-16 transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
           <p className="text-sm font-semibold text-stone-500 uppercase tracking-wider mb-3">The Problem</p>
           <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-stone-900 tracking-tight mb-4">
             Sound Familiar?
@@ -340,7 +340,7 @@ function ProblemSection() {
             return (
               <div
                 key={pain.id}
-                className={`bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80 hover:border-stone-300/80 hover:shadow-md transition-all duration-500 ${
+                className={`bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80 hover:border-stone-300/80 hover:shadow-md transition-[opacity,transform,border-color,box-shadow] duration-500 ${
                   inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
                 }`}
                 style={{ transitionDelay: inView ? `${index * 100 + 200}ms` : '0ms' }}
@@ -368,7 +368,7 @@ function SolutionSection() {
     <section className="py-20 sm:py-28">
       <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
-        <div className={`max-w-2xl mb-16 transition-all duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+        <div className={`max-w-2xl mb-16 transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
           <p className="text-sm font-semibold text-stone-500 uppercase tracking-wider mb-3">The Solution</p>
           <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-stone-900 tracking-tight mb-4">
             {SOLUTION.title}
@@ -383,7 +383,7 @@ function SolutionSection() {
           {SOLUTION.points.map((point, index) => (
             <div
               key={point.title}
-              className={`relative transition-all duration-700 ${
+              className={`relative transition-[opacity,transform] duration-700 ${
                 inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
               }`}
               style={{ transitionDelay: inView ? `${index * 150 + 200}ms` : '0ms' }}
@@ -400,7 +400,7 @@ function SolutionSection() {
         </div>
 
         {/* CTA */}
-        <div className={`mt-12 transition-all duration-700 delay-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+        <div className={`mt-12 transition-[opacity,transform] duration-700 delay-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
           <a
             href={HERO.ctaUrl}
             target="_blank"
@@ -426,7 +426,7 @@ function ServicesSection() {
     <section id="services" className="py-20 sm:py-28 bg-[#FAFAF9]">
       <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
-        <div className={`max-w-2xl mb-16 transition-all duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+        <div className={`max-w-2xl mb-16 transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
           <p className="text-sm font-semibold text-stone-500 uppercase tracking-wider mb-3">Services</p>
           <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-stone-900 tracking-tight mb-4">
             What I Build For You
@@ -445,7 +445,7 @@ function ServicesSection() {
             return (
               <div
                 key={service.id}
-                className={`bg-white rounded-2xl border border-stone-200/80 hover:border-stone-300/80 transition-all duration-500 overflow-hidden ${
+                className={`bg-white rounded-2xl border border-stone-200/80 hover:border-stone-300/80 transition-[opacity,transform,border-color] duration-500 overflow-hidden ${
                   isExpanded ? 'shadow-md border-stone-300/80' : 'hover:shadow-sm'
                 } ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
                 style={{ transitionDelay: inView ? `${index * 100 + 200}ms` : '0ms' }}
@@ -479,7 +479,7 @@ function ServicesSection() {
                   </button>
 
                   {/* Expandable deliverables */}
-                  <div className={`overflow-hidden transition-all duration-300 ${isExpanded ? 'max-h-96 opacity-100 mt-4' : 'max-h-0 opacity-0'}`}>
+                  <div className={`overflow-hidden transition-[max-height,opacity,margin] duration-300 ${isExpanded ? 'max-h-96 opacity-100 mt-4' : 'max-h-0 opacity-0'}`}>
                     <ul className="space-y-2">
                       {service.deliverables.map((d, i) => (
                         <li key={i} className="flex items-start gap-2.5">
@@ -496,7 +496,7 @@ function ServicesSection() {
         </div>
 
         {/* Bottom CTA */}
-        <div className={`mt-12 text-center transition-all duration-700 delay-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+        <div className={`mt-12 text-center transition-[opacity,transform] duration-700 delay-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
           <p className="text-stone-600 mb-4">Not sure which service fits? Let's figure it out together.</p>
           <a
             href={HERO.ctaUrl}
@@ -522,7 +522,7 @@ function ProcessSection() {
     <section className="py-20 sm:py-28">
       <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
-        <div className={`text-center max-w-2xl mx-auto mb-16 transition-all duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+        <div className={`text-center max-w-2xl mx-auto mb-16 transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
           <p className="text-sm font-semibold text-stone-500 uppercase tracking-wider mb-3">How It Works</p>
           <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-stone-900 tracking-tight mb-4">
             Simple Process. Real Results.
@@ -537,7 +537,7 @@ function ProcessSection() {
           {PROCESS_STEPS.map((step, index) => (
             <div
               key={step.id}
-              className={`relative text-center transition-all duration-700 ${
+              className={`relative text-center transition-[opacity,transform] duration-700 ${
                 inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
               }`}
               style={{ transitionDelay: inView ? `${index * 150 + 200}ms` : '0ms' }}
@@ -572,7 +572,7 @@ function AboutSection() {
       <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
           {/* Left: About content */}
-          <div className={`transition-all duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+          <div className={`transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
             <p className="text-sm font-semibold text-stone-500 uppercase tracking-wider mb-3">About</p>
             <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-stone-900 tracking-tight mb-6">
               {ABOUT.headline}
@@ -599,7 +599,7 @@ function AboutSection() {
           </div>
 
           {/* Right: Industries & companies */}
-          <div className={`space-y-8 transition-all duration-700 delay-300 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+          <div className={`space-y-8 transition-[opacity,transform] duration-700 delay-300 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
             {/* Industries */}
             <div className="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80">
               <div className="flex items-center gap-2 mb-4">
@@ -672,7 +672,7 @@ function CaseStudiesSection() {
     <section id="case-studies" className="py-20 sm:py-28">
       <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
-        <div className={`max-w-2xl mb-16 transition-all duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+        <div className={`max-w-2xl mb-16 transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
           <p className="text-sm font-semibold text-stone-500 uppercase tracking-wider mb-3">Case Studies</p>
           <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-stone-900 tracking-tight mb-4">
             Results, Not Promises
@@ -694,7 +694,7 @@ function CaseStudiesSection() {
             <Link
               key={cs.id}
               to={blogLink}
-              className={`group block bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80 hover:border-stone-400 hover:shadow-lg transition-all duration-500 ${
+              className={`group block bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80 hover:border-stone-400 hover:shadow-lg transition-[opacity,transform,border-color,box-shadow] duration-500 ${
                 inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
               }`}
               style={{ transitionDelay: inView ? `${index * 100 + 200}ms` : '0ms' }}
@@ -738,7 +738,7 @@ function CaseStudiesSection() {
               <div className="mt-4 flex items-start gap-2 text-sm font-medium text-stone-600 group-hover:text-stone-900 transition-colors">
                 <FlaticonIcon name="fi-rr-book-open-reader" size={14} className="mt-0.5 flex-shrink-0" />
                 <span className="leading-snug text-left">{blogLabel}</span>
-                <FlaticonIcon name="fi-rr-arrow-right" size={14} className="mt-0.5 flex-shrink-0 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+                <FlaticonIcon name="fi-rr-arrow-right" size={14} className="mt-0.5 flex-shrink-0 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-[opacity,transform]" />
               </div>
             </Link>
           );
@@ -758,7 +758,7 @@ function TestimonialsSection() {
     <section className="py-20 sm:py-28 bg-white">
       <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
-        <div className={`text-center max-w-2xl mx-auto mb-16 transition-all duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+        <div className={`text-center max-w-2xl mx-auto mb-16 transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
           <p className="text-sm font-semibold text-stone-500 uppercase tracking-wider mb-3">Testimonials</p>
           <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-stone-900 tracking-tight mb-4">
             What Clients Say
@@ -770,7 +770,7 @@ function TestimonialsSection() {
           {TESTIMONIALS.map((t, index) => (
             <div
               key={t.id}
-              className={`bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80 transition-all duration-700 ${
+              className={`bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80 transition-[opacity,transform] duration-700 ${
                 inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
               }`}
               style={{ transitionDelay: inView ? `${index * 150 + 200}ms` : '0ms' }}
@@ -806,7 +806,7 @@ function FinalCTASection() {
   return (
     <section id="contact" className="py-20 sm:py-28">
       <div ref={ref} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <div className={`transition-all duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+        <div className={`transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
           <div className="w-16 h-16 bg-stone-900 rounded-2xl flex items-center justify-center mx-auto mb-8">
             <FlaticonIcon name="fi-rr-bolt" size={28} className="text-white" />
           </div>

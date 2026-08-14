@@ -448,6 +448,25 @@
         0%, 100% { opacity: 0.35; transform: scale(1); }
         50% { opacity: 0.85; transform: scale(1.25); }
       }
+
+      /* App window enter: fade in on mount (interruptible transition, not keyframes).
+         Transform is owned by inline styles (drag position), so opacity only. */
+      .app-window {
+        opacity: 1;
+        transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+      }
+      @starting-style {
+        .app-window { opacity: 0; }
+      }
+
+      /* Reduced motion: keep gentle opacity fades, remove movement */
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-property: opacity, color, background-color, border-color !important;
+        }
+      }
     </style>
 </head>
   <body class="h-full w-full">

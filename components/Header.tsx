@@ -24,24 +24,24 @@ const Header: React.FC = () => {
   return (
     <>
       <header 
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-[padding] duration-300 ${
           isScrolled || isMobileMenuOpen ? 'py-4' : 'py-6'
         }`}
       >
         <div className="max-w-6xl mx-auto px-6">
           <div className={`
-            mx-auto rounded-full transition-all duration-300 flex justify-between items-center
+            mx-auto rounded-full transition-[padding,background-color,border-color,box-shadow] duration-300 flex justify-between items-center
             ${isScrolled ? 'bg-surface/80 backdrop-blur-md border border-white/5 pl-6 pr-2 py-2 shadow-lg shadow-black/20' : 'bg-transparent px-0 py-0'}
           `}>
             
             {/* Logo */}
             <a 
               href="#" 
-              className="group relative flex items-center gap-2 font-display font-bold text-xl tracking-tight transition-all duration-300 hover:scale-105"
+              className="group relative flex items-center gap-2 font-display font-bold text-xl tracking-tight transition-transform duration-200 ease-out hover:scale-105"
             >
               <div className="relative">
                 {/* Gradient text effect */}
-                <span className="relative z-10 bg-gradient-to-r from-white via-white to-accent bg-clip-text text-transparent group-hover:from-accent group-hover:via-white group-hover:to-accent transition-all duration-500">
+                <span className="relative z-10 bg-gradient-to-r from-white via-white to-accent bg-clip-text text-transparent group-hover:from-accent group-hover:via-white group-hover:to-accent transition-colors duration-500">
                   Junior Joanis
                 </span>
                 {/* Glow effect on hover */}
@@ -61,7 +61,7 @@ const Header: React.FC = () => {
                   <a 
                     key={link.name} 
                     href={link.href} 
-                    className="px-4 py-1.5 text-sm font-medium text-secondary hover:text-white hover:bg-white/5 rounded-full transition-all"
+                    className="px-4 py-1.5 text-sm font-medium text-secondary hover:text-white hover:bg-white/5 rounded-full transition-colors"
                   >
                     {link.name}
                   </a>
@@ -77,7 +77,7 @@ const Header: React.FC = () => {
                       href={social.url} 
                       target="_blank" 
                       rel="noopener noreferrer" 
-                      className="p-2 text-secondary hover:text-white hover:bg-white/10 rounded-full transition-all"
+                      className="p-2 text-secondary hover:text-white hover:bg-white/10 rounded-full transition-colors"
                       aria-label={social.platform}
                     >
                         {social.icon === 'github' && <Github size={18} />}

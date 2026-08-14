@@ -22,7 +22,7 @@ const Contact: React.FC = () => {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-20">
                 <a 
                     href={mailtoLink}
-                    className="flex items-center gap-3 px-8 py-4 bg-white text-black font-bold rounded-full hover:bg-accent hover:text-white transition-all shadow-lg shadow-white/10"
+                    className="flex items-center gap-3 px-8 py-4 bg-white text-black font-bold rounded-full hover:bg-accent hover:text-white transition duration-200 ease-out active:scale-[0.97] shadow-lg shadow-white/10"
                 >
                     <Mail size={20} />
                     <span>{email}</span>
@@ -31,7 +31,7 @@ const Contact: React.FC = () => {
                     href="https://www.linkedin.com/in/juniorjoanis/" 
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 px-8 py-4 bg-surface border border-white/10 text-white font-medium rounded-full hover:bg-surfaceHighlight transition-all"
+                    className="flex items-center gap-3 px-8 py-4 bg-surface border border-white/10 text-white font-medium rounded-full hover:bg-surfaceHighlight transition duration-200 ease-out active:scale-[0.97]"
                 >
                     <Linkedin size={20} />
                     Connect on LinkedIn

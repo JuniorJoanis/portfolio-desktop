@@ -245,7 +245,7 @@ const Game: React.FC = () => {
                     </p>
                     <button 
                         onClick={startGame}
-                        className="group relative px-8 py-3 bg-green-600 hover:bg-green-500 text-black font-bold text-sm tracking-wider rounded overflow-hidden transition-all hover:scale-105 active:scale-95"
+                        className="group relative px-8 py-3 bg-green-600 hover:bg-green-500 text-black font-bold text-sm tracking-wider rounded overflow-hidden transition duration-150 ease-out hover:scale-105 active:scale-95"
                     >
                         <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
                         <span className="flex items-center gap-2 relative z-10">
@@ -274,7 +274,7 @@ const Game: React.FC = () => {
 
                     <button 
                         onClick={startGame}
-                        className="flex items-center gap-2 px-6 py-3 bg-white hover:bg-slate-200 text-red-900 font-bold rounded shadow-lg shadow-red-900/20 transition-all hover:scale-105 active:scale-95"
+                        className="flex items-center gap-2 px-6 py-3 bg-white hover:bg-slate-200 text-red-900 font-bold rounded shadow-lg shadow-red-900/20 transition duration-150 ease-out hover:scale-105 active:scale-95"
                     >
                         <RotateCcw size={16} /> REBOOT SYSTEM
                     </button>

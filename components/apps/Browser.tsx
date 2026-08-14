@@ -107,16 +107,16 @@ const Browser: React.FC = () => {
                                 <div 
                                     key={project.id} 
                                     onClick={() => navigateTo(`https://portfolio.dev/project/${project.id}`)}
-                                    className="group relative bg-white/90 backdrop-blur-sm rounded-xl shadow-md hover:shadow-xl border border-slate-200/50 cursor-pointer transition-all duration-300 hover:-translate-y-1 overflow-hidden flex flex-col"
+                                    className="group relative bg-white/90 backdrop-blur-sm rounded-xl shadow-md hover:shadow-xl border border-slate-200/50 cursor-pointer transition duration-300 ease-out hover:-translate-y-1 overflow-hidden flex flex-col"
                                 >
                                     {/* Gradient Overlay */}
-                                    <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 via-purple-500/0 to-pink-500/0 group-hover:from-blue-500/5 group-hover:via-purple-500/5 group-hover:to-pink-500/5 transition-all duration-300"></div>
+                                    <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 via-purple-500/0 to-pink-500/0 group-hover:from-blue-500/5 group-hover:via-purple-500/5 group-hover:to-pink-500/5 transition duration-300"></div>
                                     
                                     {/* Content */}
                                     <div className="relative p-4 flex flex-col h-full">
                                         {/* Icon & Title Row */}
                                         <div className="flex items-start gap-3 mb-3">
-                                            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-md group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 flex-shrink-0">
+                                            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 ease-out flex-shrink-0">
                                                 <Globe size={20} className="text-white" />
                                             </div>
                                             <div className="flex-1 min-w-0">
@@ -151,7 +151,7 @@ const Browser: React.FC = () => {
                                         </div>
                                         
                                         {/* Hover Arrow */}
-                                        <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transform translate-x-2 group-hover:translate-x-0 transition-all duration-300">
+                                        <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transform translate-x-2 group-hover:translate-x-0 transition-[opacity,transform] duration-300 ease-out">
                                             <div className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-md">
                                                 <ExternalLink size={12} className="text-white" />
                                             </div>
