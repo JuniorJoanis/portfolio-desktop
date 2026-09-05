@@ -1,7 +1,7 @@
 import { Canvas } from '@react-three/fiber';
 import { CAMERA, PALETTE, type Tier } from './sceneConfig';
 import CameraRig from './CameraRig';
-import SystemsScene from './SystemsScene';
+import BlueprintScene from './BlueprintScene';
 
 interface Props {
   tier: Tier;
@@ -31,8 +31,6 @@ export default function SceneCanvas({ tier, reducedMotion, paused, onReady }: Pr
       style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
     >
       <fog attach="fog" args={[PALETTE.paper, 9, 24]} />
-      <hemisphereLight args={['#FFFFFF', '#E7E5E4', 1.1]} />
-      <ambientLight intensity={0.35} />
       {/* The CSS grid paper continues into depth as a faint floor that dissolves into the fog. */}
       <gridHelper
         args={[60, 60, '#D6D3D1', '#E7E5E4']}
@@ -42,7 +40,7 @@ export default function SceneCanvas({ tier, reducedMotion, paused, onReady }: Pr
         material-depthWrite={false}
       />
       <CameraRig reducedMotion={reducedMotion} />
-      <SystemsScene tier={tier} reducedMotion={reducedMotion} />
+      <BlueprintScene tier={tier} reducedMotion={reducedMotion} />
     </Canvas>
   );
 }

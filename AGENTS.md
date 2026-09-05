@@ -187,7 +187,7 @@ Add entry to `BLOG_POSTS` array in `blogData.ts`:
 ### The hero 3D scene (`components/three/`)
 
 - `SceneLoader.tsx` is the only file that code outside `components/three/` may import. It probes WebGL, waits for `window.load`, lazy-loads `SceneCanvas.tsx` (the chunk that pulls in three), fades in, and pauses the loop when the hero is off-screen or the tab is hidden. Reduced motion renders one still frame.
-- Tuning lives in `sceneConfig.ts` (palette, tiers, camera, `HERO` knobs) and the layout in `heroLayout.ts`. The ring is sized from the real `#hero img` rect so it always orbits just outside the portrait.
+- Tuning lives in `sceneConfig.ts` (palette, tiers, camera, `HERO` knobs) and the wireframe block diagram in `blueprint.ts`. The cluster is centered and sized from the real `#hero img` rect so blocks emerge around the portrait as it rotates.
 - Keep geometry out of the copy column; a full-page version was rejected because it hurt readability.
 
 ### Modifying Personal Data

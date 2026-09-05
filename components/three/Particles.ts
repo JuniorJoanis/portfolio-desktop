@@ -44,7 +44,7 @@ export function createParticles(count: number, pixelRatio: number): Points<Buffe
   geometry.setAttribute('position', positions);
   geometry.setAttribute('aAlpha', alphas);
   const uniforms: ParticleUniforms = {
-    uSize: { value: 0.2 },
+    uSize: { value: 0.13 },
     uPixelRatio: { value: pixelRatio },
     uColor: { value: new Color(PALETTE.particle) },
     uOpacity: { value: 0 },
