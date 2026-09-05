@@ -8,7 +8,7 @@ export default function ServicesSection() {
   const [expandedService, setExpandedService] = useState<string | null>(null);
 
   return (
-    <section id="services" className="py-20 sm:py-28 bg-[#FAFAF9]">
+    <section id="services" data-scene="services" className="py-20 sm:py-28">
       <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
         <div className={`max-w-2xl mb-16 transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
@@ -30,7 +30,7 @@ export default function ServicesSection() {
             return (
               <div
                 key={service.id}
-                className={`bg-white rounded-2xl border border-stone-200/80 hover:border-stone-300/80 transition-[opacity,transform,border-color] duration-500 overflow-hidden ${
+                className={`bg-white/85 rounded-2xl border border-stone-200/80 hover:border-stone-300/80 transition-[opacity,transform,border-color] duration-500 overflow-hidden ${
                   isExpanded ? 'shadow-md border-stone-300/80' : 'hover:shadow-sm'
                 } ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
                 style={{ transitionDelay: inView ? `${index * 100 + 200}ms` : '0ms' }}

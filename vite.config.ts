@@ -8,6 +8,11 @@ export default defineConfig({
     host: '0.0.0.0',
   },
   plugins: [react()],
+  // Pre-bundle the lazy 3D deps up front. Discovering them on first lazy import mid-session
+  // makes Vite re-optimize and hand the scene a second copy of React ("Invalid hook call").
+  optimizeDeps: {
+    include: ['three', '@react-three/fiber'],
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, '.'),

@@ -6,7 +6,7 @@ export default function ProblemSection() {
   const { ref, inView } = useInView();
 
   return (
-    <section className="py-20 sm:py-28 bg-[#FAFAF9]">
+    <section data-scene="problem" className="py-20 sm:py-28">
       <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
         <div className={`max-w-2xl mb-16 transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
@@ -26,7 +26,7 @@ export default function ProblemSection() {
             return (
               <div
                 key={pain.id}
-                className={`bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80 hover:border-stone-300/80 hover:shadow-md transition-[opacity,transform,border-color,box-shadow] duration-500 ${
+                className={`bg-white/85 rounded-2xl p-6 sm:p-8 border border-stone-200/80 hover:border-stone-300/80 hover:shadow-md transition-[opacity,transform,border-color,box-shadow] duration-500 ${
                   inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
                 }`}
                 style={{ transitionDelay: inView ? `${index * 100 + 200}ms` : '0ms' }}

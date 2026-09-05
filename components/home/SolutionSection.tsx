@@ -6,7 +6,7 @@ export default function SolutionSection() {
   const { ref, inView } = useInView();
 
   return (
-    <section className="py-20 sm:py-28">
+    <section data-scene="solution" className="py-20 sm:py-28">
       <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
         <div className={`max-w-2xl mb-16 transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>

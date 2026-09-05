@@ -7,7 +7,7 @@ export default function HeroSection() {
   const { ref, inView } = useInView();
 
   return (
-    <section id="hero" className="relative min-h-screen flex items-center pt-20 pb-16">
+    <section id="hero" data-scene="hero" className="relative min-h-screen flex items-center pt-20 pb-16">
 
       <div ref={ref} className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="grid lg:grid-cols-[1fr_320px] xl:grid-cols-[1fr_400px] gap-12 lg:gap-14 items-center">
@@ -50,17 +50,6 @@ export default function HeroSection() {
               inView ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-6 scale-[0.97]'
             }`}
           >
-            {/* Ambient glow */}
-            <div
-              aria-hidden="true"
-              className="absolute -inset-8 bg-[radial-gradient(circle_at_50%_45%,rgba(168,162,158,0.16),transparent_70%)] blur-2xl"
-            />
-
-            {/* Offset frame */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 translate-x-3 translate-y-3 sm:translate-x-4 sm:translate-y-4 rounded-[2rem] border border-stone-300/70"
-            />
 
             {/* Photo */}
             <div className="relative rounded-[2rem] overflow-hidden bg-stone-100 ring-1 ring-stone-900/[0.06] shadow-[0_28px_60px_-24px_rgba(28,25,23,0.35)]">
