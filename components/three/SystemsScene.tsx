@@ -1,61 +1,46 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Color, Matrix4, Object3D, type InstancedMesh } from 'three';
-import { KEYFRAMES, PALETTE, STILL_KEYFRAME, TIERS, type Keyframe, type Tier } from './sceneConfig';
-import { buildLayouts, type Layout, type LayoutEnv } from './layouts';
+import { Color, Object3D } from 'three';
+import { CAMERA, HERO, PALETTE, TIERS, type Tier } from './sceneConfig';
+import { buildHeroLayout, type Layout, type LayoutEnv } from './heroLayout';
 import { createNodes, disposeNodes } from './Nodes';
 import { createEdges, disposeEdges } from './Edges';
 import { createParticles, disposeParticles } from './Particles';
-import { scroll } from './scrollStore';
-import { clamp, damp, lerp, mulberry32, smoothstep } from './math';
+import { clamp, damp, lerp, mulberry32 } from './math';
 
 interface Props {
   tier: Tier;
   reducedMotion: boolean;
 }
 
-const LAMBDA = 4;           // ~0.75 s to settle
-const HERO_DISTANCE = 11;   // camera z at the hero keyframe, used to size layouts to the viewport
-const RING_RATE = 0.15;     // rad/s orbit of the portrait ring
-const PARTICLE_RATE = 0.25; // edge lengths per second at particleSpeed 1
+const LAMBDA = 4; // ~0.75 s to settle
+const RING_PLANE_Z = -0.5;
 
-/** Where the hero portrait sits, in world units on the z = -0.5 plane seen from the hero camera. */
-function measurePortrait(aspect: number, wide: boolean): LayoutEnv['portrait'] {
-  if (!wide) return undefined;
+/** Where the hero portrait sits, in world units on the ring plane, relative to the canvas. */
+function measurePortrait(canvas: HTMLCanvasElement, aspect: number): LayoutEnv['portrait'] {
   const img = document.querySelector<HTMLElement>('#hero img');
   if (!img) return undefined;
   const r = img.getBoundingClientRect();
-  const cx = r.left + r.width / 2;
-  const cy = r.top + window.scrollY + r.height / 2; // page coords: the hero is at the top of the page
-  const ndcX = (cx / window.innerWidth) * 2 - 1;
-  const ndcY = -((cy / window.innerHeight) * 2 - 1);
-  const d = HERO_DISTANCE + 0.5;
-  const hh = Math.tan((38 / 2) * (Math.PI / 180)) * d;
+  const c = canvas.getBoundingClientRect();
+  if (!c.width || !c.height) return undefined;
+  const ndcX = ((r.left + r.width / 2 - c.left) / c.width) * 2 - 1;
+  const ndcY = -(((r.top + r.height / 2 - c.top) / c.height) * 2 - 1);
+  const d = CAMERA.position[2] - RING_PLANE_Z;
+  const hh = Math.tan((CAMERA.fov / 2) * (Math.PI / 180)) * d;
   const hw = hh * aspect;
-  return { x: ndcX * hw, y: 0.4 + ndcY * hh, halfSize: (r.width / window.innerWidth) * hw };
+  return { x: ndcX * hw, y: CAMERA.position[1] + ndcY * hh, halfSize: (r.width / c.width) * hw };
 }
 
-/** Layout position of node `n`, axis `c`, at time `t` (rings orbit over time). */
+/** Layout position of node `n`, axis `c`, at time `t`; ring nodes orbit over time. */
 function layoutPos(l: Layout, n: number, c: number, t: number): number {
-  const ring = l.ring;
-  if (ring && n < ring.count) {
-    const a = (n / ring.count) * Math.PI * 2 + t * RING_RATE;
+  const { ring } = l;
+  if (n < ring.count) {
+    const a = (n / ring.count) * Math.PI * 2 + t * HERO.ringRate;
     if (c === 0) return ring.center[0] + Math.cos(a) * ring.radius;
     if (c === 1) return ring.center[1] + Math.sin(a) * ring.radius * 0.9;
     return ring.center[2] + Math.sin(a) * 1.5;
   }
   return l.pos[n * 3 + c];
-}
-
-/** Target lit amount (0..1) of node `n` for keyframe `kf` at keyframe index `ki`. */
-function litOf(l: Layout, kf: Keyframe, ki: number, n: number): number {
-  if (kf.litSweep && n < l.hubs) {
-    if (scroll.section < ki) return 0;
-    if (scroll.section > ki) return 1;
-    const th = 0.1 + (n / l.hubs) * 0.8;
-    return smoothstep(th - 0.06, th + 0.06, scroll.local);
-  }
-  return l.lit[n] < kf.litRatio ? 1 : 0;
 }
 
 export default function SystemsScene({ tier, reducedMotion }: Props) {
@@ -70,24 +55,17 @@ export default function SystemsScene({ tier, reducedMotion }: Props) {
   useEffect(() => () => { disposeEdges(edges); }, [edges]);
   useEffect(() => () => { disposeParticles(particles); }, [particles]);
 
-  // Layouts depend on the visible width so they are rebuilt when the aspect ratio changes materially.
-  const aspect = size.width / size.height;
-  const aspectKey = Math.round(aspect * 8) / 8;
+  // The layout depends on the visible width and the portrait position; rebuild on material changes.
+  const aspectKey = Math.round((size.width / size.height) * 8) / 8;
   const wide = size.width >= 1024;
-  const layouts = useMemo(() => {
-    const halfH = Math.tan((38 / 2) * (Math.PI / 180)) * HERO_DISTANCE;
+  const layout = useMemo(() => {
+    const halfH = Math.tan((CAMERA.fov / 2) * (Math.PI / 180)) * CAMERA.position[2];
     const env: LayoutEnv = { nodes: N, edges: E, halfW: halfH * aspectKey, halfH, wide, mobile: tier === 'mobile' };
-    env.portrait = measurePortrait(aspectKey, wide);
-    return buildLayouts(env);
-  }, [N, E, aspectKey, wide, tier]);
+    env.portrait = measurePortrait(gl.domElement, aspectKey);
+    return buildHeroLayout(env);
+  }, [N, E, aspectKey, wide, tier, gl]);
 
-  // Current (damped) state and per-node idle sway parameters.
-  const cur = useMemo(() => ({
-    pos: new Float32Array(N * 3),
-    scale: new Float32Array(N),
-    lit: new Float32Array(N),
-    snapped: false,
-  }), [N]);
+  const cur = useMemo(() => ({ pos: new Float32Array(N * 3), snapped: false }), [N]);
   const idle = useMemo(() => {
     const rng = mulberry32(5);
     const freq = new Float32Array(N * 3), phase = new Float32Array(N * 3);
@@ -100,63 +78,43 @@ export default function SystemsScene({ tier, reducedMotion }: Props) {
     for (let i = 0; i < P; i++) { u[i] = rng(); rate[i] = 0.7 + rng() * 0.6; }
     return { u, rate };
   }, [P]);
+  const tmp = useRef({ obj: new Object3D(), color: new Color(), base: new Color(PALETTE.node), lit: new Color(PALETTE.lit) }).current;
 
-  const tmp = useRef({ obj: new Object3D(), m: new Matrix4(), color: new Color(), base: new Color(PALETTE.node), lit: new Color(PALETTE.lit) }).current;
-
-  const step = (k: number, t: number, dt: number, snap: boolean) => {
-    const last = KEYFRAMES.length - 1;
-    const i = clamp(Math.floor(k), 0, last);
-    const f = clamp(k - i, 0, 1);
-    const a = KEYFRAMES[i], b = KEYFRAMES[Math.min(i + 1, last)];
-    const la = layouts[a.layout], lb = layouts[b.layout];
-    const idleAmp = lerp(a.idle, b.idle, f);
-    const nodeScale = lerp(a.nodeScale, b.nodeScale, f);
-    const zOffset = lerp(a.zOffset, b.zOffset, f);
+  const step = (t: number, dt: number, snap: boolean, still: boolean) => {
     const { obj, color, base, lit } = tmp;
-    const mesh = nodes as InstancedMesh;
-
+    const idleAmp = still ? 0 : HERO.idle;
     for (let n = 0; n < N; n++) {
       for (let c = 0; c < 3; c++) {
-        const target = lerp(layoutPos(la, n, c, t), layoutPos(lb, n, c, t), f)
-          + Math.sin(t * idle.freq[n * 3 + c] + idle.phase[n * 3 + c]) * 0.35 * idleAmp
-          + (c === 2 ? zOffset : 0);
+        const target = layoutPos(layout, n, c, t)
+          + Math.sin(t * idle.freq[n * 3 + c] + idle.phase[n * 3 + c]) * 0.35 * idleAmp;
         cur.pos[n * 3 + c] = snap ? target : damp(cur.pos[n * 3 + c], target, LAMBDA, dt);
       }
-      const sTarget = lerp(la.scale[n], lb.scale[n], f) * nodeScale;
-      cur.scale[n] = snap ? sTarget : damp(cur.scale[n], sTarget, LAMBDA, dt);
-      const lTarget = lerp(litOf(la, a, i, n), litOf(lb, b, Math.min(i + 1, last), n), f);
-      cur.lit[n] = snap ? lTarget : damp(cur.lit[n], lTarget, LAMBDA, dt);
-
       obj.position.set(cur.pos[n * 3], cur.pos[n * 3 + 1], cur.pos[n * 3 + 2]);
-      obj.scale.setScalar(Math.max(cur.scale[n], 0));
+      obj.scale.setScalar(layout.scale[n]);
       obj.updateMatrix();
-      mesh.setMatrixAt(n, obj.matrix);
-      mesh.setColorAt(n, color.copy(base).lerp(lit, cur.lit[n]));
+      nodes.setMatrixAt(n, obj.matrix);
+      nodes.setColorAt(n, layout.lit[n] < HERO.litRatio ? color.copy(lit) : color.copy(base));
     }
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    nodes.instanceMatrix.needsUpdate = true;
+    if (nodes.instanceColor) nodes.instanceColor.needsUpdate = true;
 
-    // Edges glide between endpoints: each slot lerps from layout A's pair to layout B's pair.
     const ep = edges.geometry.attributes.position.array as Float32Array;
     for (let e = 0; e < E; e++) {
-      const a0 = la.edges[e * 2], a1 = la.edges[e * 2 + 1], b0 = lb.edges[e * 2], b1 = lb.edges[e * 2 + 1];
+      const a = layout.edges[e * 2], b = layout.edges[e * 2 + 1];
       for (let c = 0; c < 3; c++) {
-        ep[e * 6 + c] = lerp(cur.pos[a0 * 3 + c], cur.pos[b0 * 3 + c], f);
-        ep[e * 6 + 3 + c] = lerp(cur.pos[a1 * 3 + c], cur.pos[b1 * 3 + c], f);
+        ep[e * 6 + c] = cur.pos[a * 3 + c];
+        ep[e * 6 + 3 + c] = cur.pos[b * 3 + c];
       }
     }
     edges.geometry.attributes.position.needsUpdate = true;
-    const edgeMat = edges.material as { opacity: number };
-    const eTarget = lerp(a.edgeOpacity, b.edgeOpacity, f);
-    edgeMat.opacity = snap ? eTarget : damp(edgeMat.opacity, eTarget, LAMBDA, dt);
+    (edges.material as { opacity: number }).opacity = HERO.edgeOpacity;
 
-    // Particles ride the edges; collapsed (zero-length) edges hide their particles.
-    const speed = lerp(a.particleSpeed, b.particleSpeed, f) * PARTICLE_RATE;
+    // Particles ride the edges; collapsed (zero-length) slots hide theirs.
     const pp = particles.geometry.attributes.position.array as Float32Array;
     const pa = particles.geometry.attributes.aAlpha.array as Float32Array;
     for (let p = 0; p < P; p++) {
       const e = p % E;
-      let u = parts.u[p] + speed * parts.rate[p] * dt;
+      let u = parts.u[p] + HERO.particleSpeed * parts.rate[p] * dt;
       if (u >= 1) u -= 1;
       parts.u[p] = u;
       const dx = ep[e * 6 + 3] - ep[e * 6], dy = ep[e * 6 + 4] - ep[e * 6 + 1], dz = ep[e * 6 + 5] - ep[e * 6 + 2];
@@ -168,23 +126,23 @@ export default function SystemsScene({ tier, reducedMotion }: Props) {
     }
     particles.geometry.attributes.position.needsUpdate = true;
     particles.geometry.attributes.aAlpha.needsUpdate = true;
-    const pTarget = reducedMotion ? 0 : lerp(a.particleOpacity, b.particleOpacity, f);
     const uOpacity = particles.material.uniforms.uOpacity as { value: number };
-    uOpacity.value = snap ? pTarget : damp(uOpacity.value, pTarget, LAMBDA, dt);
+    const target = still ? 0 : HERO.particleOpacity;
+    uOpacity.value = snap ? target : lerp(uOpacity.value, target, 1 - Math.exp(-LAMBDA * dt));
   };
 
-  // Reduced motion: one still frame at the pipeline keyframe, no loop.
+  // Reduced motion: a single still frame, no loop.
   useEffect(() => {
     if (!reducedMotion) return;
-    step(STILL_KEYFRAME, 0, 0, true);
+    step(0, 0, true, true);
     invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reducedMotion, layouts]);
+  }, [reducedMotion, layout]);
 
   useFrame(({ clock }, delta) => {
     if (reducedMotion) return;
     const dt = delta > 0 ? Math.min(delta, 1 / 30) : 0; // spike guard; NaN or negative deltas become 0
-    step(scroll.k, clock.elapsedTime, dt, !cur.snapped);
+    step(clock.elapsedTime, dt, !cur.snapped, false);
     cur.snapped = true;
   });
 

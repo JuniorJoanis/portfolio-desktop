@@ -12,7 +12,6 @@ import AboutSection from './home/AboutSection';
 import TestimonialsSection from './home/TestimonialsSection';
 import FinalCTASection from './home/FinalCTASection';
 import Footer from './home/Footer';
-import SceneLoader from './three/SceneLoader';
 
 function Consultancy() {
   useEffect(() => {
@@ -26,22 +25,23 @@ function Consultancy() {
 
   return (
     <div className="min-h-screen bg-[#FAFAF9] text-stone-900 selection:bg-stone-200 font-sans antialiased relative overflow-hidden bg-[radial-gradient(circle_at_18%_12%,rgba(168,162,158,0.22),transparent_55%),repeating-linear-gradient(0deg,rgba(168,162,158,0.08)_0,rgba(168,162,158,0.08)_1px,transparent_1px,transparent_36px),repeating-linear-gradient(90deg,rgba(168,162,158,0.08)_0,rgba(168,162,158,0.08)_1px,transparent_1px,transparent_36px),repeating-linear-gradient(0deg,rgba(168,162,158,0.14)_0,rgba(168,162,158,0.14)_1px,transparent_1px,transparent_180px),repeating-linear-gradient(90deg,rgba(168,162,158,0.14)_0,rgba(168,162,158,0.14)_1px,transparent_1px,transparent_180px)]">
-      {/* 3D layer. It is position:fixed, so this root must never get transform/filter or it breaks. */}
-      <SceneLoader />
-      <div className="relative z-10">
-        <Navbar />
-        <HeroSection />
-        <SocialProofSection />
-        <ProblemSection />
-        <SolutionSection />
-        <ServicesSection />
-        <ProcessSection />
-        <CaseStudiesSection />
-        <AboutSection />
-        <TestimonialsSection />
-        <FinalCTASection />
-        <Footer />
+      {/* Subtle ambient background */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-[520px] h-[520px] bg-[radial-gradient(circle,rgba(168,162,158,0.18),transparent_70%)]" />
+        <div className="absolute -bottom-48 -left-40 w-[560px] h-[560px] bg-[radial-gradient(circle,rgba(168,162,158,0.12),transparent_70%)]" />
       </div>
+      <Navbar />
+      <HeroSection />
+      <SocialProofSection />
+      <ProblemSection />
+      <SolutionSection />
+      <ServicesSection />
+      <ProcessSection />
+      <CaseStudiesSection />
+      <AboutSection />
+      <TestimonialsSection />
+      <FinalCTASection />
+      <Footer />
     </div>
   );
 }

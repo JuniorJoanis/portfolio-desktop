@@ -5,7 +5,7 @@ export default function SocialProofSection() {
   const { ref, inView } = useInView();
 
   return (
-    <section data-scene="proof" className="py-10 sm:py-12">
+    <section className="py-10 sm:py-12">
       <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className={`text-center transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
           <p className="text-xs sm:text-sm font-semibold text-stone-400 uppercase tracking-[0.25em] mb-6">

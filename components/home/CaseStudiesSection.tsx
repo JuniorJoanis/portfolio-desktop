@@ -8,7 +8,7 @@ export default function CaseStudiesSection() {
   const { ref, inView } = useInView();
 
   return (
-    <section id="case-studies" data-scene="cases" className="py-20 sm:py-28">
+    <section id="case-studies" className="py-20 sm:py-28">
       <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
         <div className={`max-w-2xl mb-16 transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
@@ -33,7 +33,7 @@ export default function CaseStudiesSection() {
             <Link
               key={cs.id}
               to={blogLink}
-              className={`group block bg-white/85 rounded-2xl p-6 sm:p-8 border border-stone-200/80 hover:border-stone-400 hover:shadow-lg transition-[opacity,transform,border-color,box-shadow] duration-500 ${
+              className={`group block bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80 hover:border-stone-400 hover:shadow-lg transition-[opacity,transform,border-color,box-shadow] duration-500 ${
                 inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
               }`}
               style={{ transitionDelay: inView ? `${index * 100 + 200}ms` : '0ms' }}

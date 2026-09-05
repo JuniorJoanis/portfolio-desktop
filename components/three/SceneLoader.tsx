@@ -1,6 +1,6 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import type { Tier } from './sceneConfig';
-import { startScrollTracking } from './scrollStore';
+import { startPointerTracking } from './pointerStore';
 import { useReducedMotion } from './useReducedMotion';
 
 const SceneCanvas = lazy(() => import('./SceneCanvas'));
@@ -28,14 +28,17 @@ class SceneErrorBoundary extends React.Component<{ children: React.ReactNode }, 
 type Phase = 'idle' | 'mount' | 'ready';
 
 /**
- * The only entry point to the 3D layer. Not lazy itself, but it defers the WebGL chunk
- * until after `load` so the HTML (and the hero image) always paint first.
+ * The only entry point to the 3D layer. Renders an absolutely positioned layer that fills
+ * its (position: relative) parent, defers the WebGL chunk until after `load` so the HTML
+ * and hero image paint first, and pauses the render loop while off-screen or in a hidden tab.
  */
 export default function SceneLoader() {
   const reducedMotion = useReducedMotion();
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>('idle');
   const [tier, setTier] = useState<Tier>(tierFor);
   const [hidden, setHidden] = useState(() => document.hidden);
+  const [offscreen, setOffscreen] = useState(false);
 
   useEffect(() => {
     if (!supportsWebGL()) return;
@@ -57,16 +60,25 @@ export default function SceneLoader() {
   }, []);
 
   useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el || phase === 'idle') return;
+    const io = new IntersectionObserver(([entry]) => setOffscreen(!entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [phase]);
+
+  useEffect(() => {
     if (phase === 'idle' || reducedMotion) return;
-    return startScrollTracking();
+    return startPointerTracking();
   }, [phase, reducedMotion]);
 
   if (phase === 'idle') return null;
 
   return (
     <div
+      ref={wrapperRef}
       aria-hidden="true"
-      className={`fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 ease-out ${
+      className={`absolute inset-0 z-0 pointer-events-none transition-opacity duration-1000 ease-out ${
         phase === 'ready' ? 'opacity-100' : 'opacity-0'
       }`}
     >
@@ -76,7 +88,7 @@ export default function SceneLoader() {
             key={tier}
             tier={tier}
             reducedMotion={reducedMotion}
-            hidden={hidden}
+            paused={hidden || offscreen}
             onReady={() => setPhase('ready')}
           />
         </Suspense>

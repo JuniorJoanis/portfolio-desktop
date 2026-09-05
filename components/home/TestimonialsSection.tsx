@@ -6,7 +6,7 @@ export default function TestimonialsSection() {
   const { ref, inView } = useInView();
 
   return (
-    <section data-scene="testimonials" className="py-20 sm:py-28">
+    <section className="py-20 sm:py-28 bg-white">
       <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
         <div className={`text-center max-w-2xl mx-auto mb-16 transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
@@ -21,7 +21,7 @@ export default function TestimonialsSection() {
           {TESTIMONIALS.map((t, index) => (
             <div
               key={t.id}
-              className={`bg-white/85 rounded-2xl p-6 sm:p-8 border border-stone-200/80 transition-[opacity,transform] duration-700 ${
+              className={`bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80 transition-[opacity,transform] duration-700 ${
                 inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
               }`}
               style={{ transitionDelay: inView ? `${index * 150 + 200}ms` : '0ms' }}

@@ -2,14 +2,17 @@ import { HERO, BIO } from '@/constants';
 import { FlaticonIcon } from './ui';
 import { useInView } from './hooks';
 import { scrollToSection } from './utils';
+import SceneLoader from '../three/SceneLoader';
 
 export default function HeroSection() {
   const { ref, inView } = useInView();
 
   return (
-    <section id="hero" data-scene="hero" className="relative min-h-screen flex items-center pt-20 pb-16">
+    <section id="hero" className="relative min-h-screen flex items-center pt-20 pb-16">
+      {/* 3D layer, clipped to the hero. The section is position:relative so the layer fills it. */}
+      <SceneLoader />
 
-      <div ref={ref} className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <div ref={ref} className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="grid lg:grid-cols-[1fr_320px] xl:grid-cols-[1fr_400px] gap-12 lg:gap-14 items-center">
           {/* Left: copy */}
           <div className="max-w-2xl">

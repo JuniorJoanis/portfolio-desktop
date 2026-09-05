@@ -7,7 +7,7 @@ export default function FinalCTASection() {
   const { ref, inView } = useInView();
 
   return (
-    <section id="contact" data-scene="cta" className="py-20 sm:py-28">
+    <section id="contact" className="py-20 sm:py-28">
       <div ref={ref} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div className={`transition-[opacity,transform] duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
           <div className="w-16 h-16 bg-stone-900 rounded-2xl flex items-center justify-center mx-auto mb-8">

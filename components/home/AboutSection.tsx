@@ -6,7 +6,7 @@ export default function AboutSection() {
   const { ref, inView } = useInView();
 
   return (
-    <section id="about" data-scene="about" className="py-20 sm:py-28">
+    <section id="about" className="py-20 sm:py-28 bg-[#FAFAF9]">
       <div ref={ref} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
           {/* Left: About content */}
@@ -39,7 +39,7 @@ export default function AboutSection() {
           {/* Right: Industries & companies */}
           <div className={`space-y-8 transition-[opacity,transform] duration-700 delay-300 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
             {/* Industries */}
-            <div className="bg-white/85 rounded-2xl p-6 sm:p-8 border border-stone-200/80">
+            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80">
               <div className="flex items-center gap-2 mb-4">
                 <FlaticonIcon name="fi-rr-bullseye" size={18} className="text-stone-700" />
                 <h3 className="font-semibold text-stone-900">Industries</h3>
@@ -54,7 +54,7 @@ export default function AboutSection() {
             </div>
 
             {/* Types of companies */}
-            <div className="bg-white/85 rounded-2xl p-6 sm:p-8 border border-stone-200/80">
+            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80">
               <div className="flex items-center gap-2 mb-4">
                 <FlaticonIcon name="fi-rr-users" size={18} className="text-stone-700" />
                 <h3 className="font-semibold text-stone-900">Who I Work With</h3>
@@ -70,7 +70,7 @@ export default function AboutSection() {
             </div>
 
             {/* Credibility badges */}
-            <div className="bg-white/85 rounded-2xl p-6 sm:p-8 border border-stone-200/80">
+            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-stone-200/80">
               <div className="flex items-center gap-2 mb-4">
                 <FlaticonIcon name="fi-rr-shield" size={18} className="text-stone-700" />
                 <h3 className="font-semibold text-stone-900">Track Record</h3>
