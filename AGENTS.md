@@ -4,7 +4,7 @@
 
 ## Project Overview
 
-**Portfolio Desktop** is an interactive portfolio website that mimics a desktop operating system interface. It presents professional information through draggable windows, a taskbar, desktop icons, and multiple "applications" - creating an engaging, familiar user experience.
+**Portfolio Desktop** is Junior Joanis's personal site. The homepage (`/`) is a consultancy landing page with a small three.js scene in the hero; `/desktop` is an interactive portfolio that mimics a desktop operating system (draggable windows, a taskbar, desktop icons and several "applications"); `/blog` is a pre-rendered blog.
 
 **Live Site:** https://joanis.co
 
@@ -16,6 +16,7 @@
 | Language | TypeScript 5.8 |
 | Build Tool | Vite 6 |
 | Styling | Tailwind CSS (via CDN) |
+| 3D | three + @react-three/fiber (homepage hero only, lazy-loaded) |
 | Routing | React Router v7 |
 | Icons | lucide-react |
 | Fonts | Inter, JetBrains Mono, Instrument Serif, DM Sans |
@@ -24,13 +25,17 @@
 ## Project Structure
 
 ```
-├── App.tsx                 # Main desktop environment with window management
+├── App.tsx                 # /desktop: desktop environment with window management
 ├── index.tsx               # React entry point & routing setup
 ├── index.html              # HTML template with SEO meta tags
 ├── types.ts                # TypeScript interfaces (WindowState, AppId, etc.)
 ├── constants.ts            # Static data (BIO, EXPERIENCE, PROJECTS, SKILLS)
 ├── blogData.ts             # Blog posts content (markdown-like content)
 ├── components/
+│   ├── Consultancy.tsx     # / homepage: composes components/home/*
+│   ├── ScrollToTop.tsx     # Scroll reset on client-side navigation
+│   ├── home/               # Homepage sections (Navbar, HeroSection, ...), ui.tsx, hooks.ts, utils.ts
+│   ├── three/              # Hero 3D scene. SceneLoader.tsx is the only entry; nothing else imports three
 │   ├── os/                 # Desktop OS components
 │   │   ├── Window.tsx      # Draggable window component
 │   │   └── Taskbar.tsx     # Bottom taskbar with app icons
@@ -92,7 +97,8 @@ type AppId = 'terminal' | 'resume' | 'projects' | 'contact' | 'browser' | 'game'
 
 ```typescript
 // Routes defined in index.tsx
-<Route path="/" element={<App />} />         // Desktop view
+<Route path="/" element={<Consultancy />} />  // Consultancy landing page
+<Route path="/desktop" element={<App />} />   // Desktop view
 <Route path="/blog" element={<BlogList />} />
 <Route path="/blog/:slug" element={<BlogPost />} />
 ```
@@ -117,7 +123,8 @@ The project uses multiple SEO techniques:
 ### Styling
 
 - **Tailwind CSS**: All styling via Tailwind utility classes
-- **Dark Theme**: Uses slate color palette with dark backgrounds (`bg-[#1e1e1e]`, `bg-[#0f172a]`)
+- **Two palettes**: `/` and `/blog` are warm and light (`#FAFAF9` paper, `stone-*` text, `emerald-600` accent, Instrument Serif headings); `/desktop` is dark slate
+- **Dark Theme (`/desktop`)**: Uses slate color palette with dark backgrounds (`bg-[#1e1e1e]`, `bg-[#0f172a]`)
 - **Glassmorphism**: Uses `backdrop-blur-md`, `bg-white/10` for glass effects
 - **Responsive**: Mobile-first with `md:` breakpoints
 
@@ -176,6 +183,12 @@ Add entry to `BLOG_POSTS` array in `blogData.ts`:
   resources: [{ title: 'Link', url: 'https://...' }]
 }
 ```
+
+### The hero 3D scene (`components/three/`)
+
+- `SceneLoader.tsx` is the only file that code outside `components/three/` may import. It probes WebGL, waits for `window.load`, lazy-loads `SceneCanvas.tsx` (the chunk that pulls in three), fades in, and pauses the loop when the hero is off-screen or the tab is hidden. Reduced motion renders one still frame.
+- Tuning lives in `sceneConfig.ts` (palette, tiers, camera, `HERO` knobs) and the layout in `heroLayout.ts`. The ring is sized from the real `#hero img` rect so it always orbits just outside the portrait.
+- Keep geometry out of the copy column; a full-page version was rejected because it hurt readability.
 
 ### Modifying Personal Data
 
@@ -240,6 +253,8 @@ const getObfuscatedEmail = () => {
 - **Don't** hardcode personal data - use `constants.ts`
 - **Don't** ignore mobile responsiveness - test at 768px breakpoint
 - **Don't** add inline styles - use Tailwind classes
+- **Don't** import `three` or `@react-three/fiber` outside `components/three/`; the blog and `/desktop` must never load that chunk
+- **Don't** put 3D geometry behind body text
 
 ## External Dependencies
 
@@ -248,4 +263,4 @@ All loaded via CDN in `index.html`:
 - Google Fonts
 - Prism.js for code highlighting
 
-No additional npm packages should be needed for most features.
+Bundled via npm: react, react-router-dom, lucide-react, three, @react-three/fiber. Prefer not to add more.
