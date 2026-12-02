@@ -243,11 +243,11 @@ slowest   ██████████████████████  ~3
 class Mcp::ServerController &lt; ActionController::API
   before_action :authenticate_mcp_user!   # opaque Bearer → resource_owner
   before_action :ensure_mcp_enabled!      # tenant flag, every request
-  before_action :ensure_employee!         # advisors only
+  before_action :ensure_advisor!          # advisors only
 
   def handle
     server = MCP::Server.new(
-      name: tenant.commercial_name,
+      name: tenant.display_name,
       tools: [ListPlatformTools, CallPlatformTool],
       server_context: {
         current_user: current_user,
@@ -265,12 +265,12 @@ end</code></pre>
 <p>And behind the dispatcher, a real tool looks like a Pundit-backed query, not an HTTP client:</p>
 
 <pre><code class="language-ruby">class GetEstateSummaryTool &lt; InternalTool
-  mcp_tool_group :estate
+  mcp_scope :estate
 
-  def self.call(group_id:, server_context:)
-    group = server_context[:current_user].authorized_groups.find(group_id)
-    authorize(group, :show?)
-    Response.new(summary_for(group))
+  def self.call(household_id:, server_context:)
+    household = server_context[:current_user].households.find(household_id)
+    authorize(household, :show?)
+    Response.new(summary_for(household))
   end
 end</code></pre>
 
@@ -284,9 +284,9 @@ end</code></pre>
 
 <pre><code class="language-ruby"># Tempting, and wrong for this product:
 class GetEstateSummaryTool
-  def self.call(group_id:, server_context:)
+  def self.call(household_id:, server_context:)
     HTTParty.get(
-      "#{api_host}/v2/groups/#{group_id}/summary",
+      "#{api_host}/households/#{household_id}/summary",
       headers: { "Authorization" => "Bearer #{server_context[:token]}" }
     )
   end
@@ -294,12 +294,12 @@ end
 
 # What shipped: same process, same policies, a payload shaped for a model.
 class GetEstateSummaryTool &lt; InternalTool
-  def self.call(group_id:, server_context:)
-    group = fetch_group!(group_id, server_context)
+  def self.call(household_id:, server_context:)
+    household = fetch_household!(household_id, server_context)
     {
-      group_id: group.public_id,
-      totals_by_currency: EstateSummary.new(group).totals,
-      allocation: EstateSummary.new(group).by_category
+      household_id: household.public_id,
+      totals_by_currency: EstateSummary.new(household).totals,
+      allocation: EstateSummary.new(household).by_category
     }
   end
 end</code></pre>
@@ -418,8 +418,8 @@ end</code></pre>
 application.scopes = "mcp mcp:estate mcp:performance mcp:ownership mcp:detail mcp:advisor"
 
 # Consent Allow: the token records what was ticked.
-params[:scope] = ToolScopes.scopes_from_tool_groups(
-  params[:tool_groups],
+params[:scope] = ToolScopes.from_consent(
+  params[:permissions],
   within: session[:requested_scope]
 )
 # => "mcp mcp:estate"
@@ -450,7 +450,7 @@ end</code></pre>
 
 <pre><code class="language-ruby">def tools_for(scopes)
   return [] unless scopes.include?("mcp")   # not an MCP grant at all
-  InternalTool.descendants.select { |t| granted_groups(scopes).include?(t.mcp_tool_group) }
+  InternalTool.descendants.select { |t| scopes.include?("mcp:#{t.mcp_scope}") }
 end</code></pre>
 
 <h2>Open Client Registration Is a Phishing Primitive</h2>
@@ -514,8 +514,8 @@ end
 before_action :narrow_scope_to_consent!, only: :create
 
 def narrow_scope_to_consent!
-  params[:scope] = ToolScopes.scopes_from_tool_groups(
-    params[:tool_groups],
+  params[:scope] = ToolScopes.from_consent(
+    params[:permissions],
     within: stashed_scope_for(params[:client_id])  # session, not the form
   )
 end
@@ -533,7 +533,7 @@ end
   get  "/mcp/oauth/authorize", params: { scope: "mcp mcp:estate", client_id: }
   post "/mcp/oauth/authorize", params: {
     scope: "mcp mcp:estate mcp:advisor",   # forged hidden field
-    tool_groups: %w[estate advisor],
+    permissions: %w[estate advisor],
     client_id:
   }
   expect(issued_token.scopes.to_a).to contain_exactly("mcp", "mcp:estate")
@@ -632,15 +632,15 @@ end
 
 <h2>Observability Is Three Jobs, Not One Table</h2>
 
-<p>Every tool call lands in a per-tenant audit table: tool name, data category, group id, success, duration. No arguments, no payloads. Unexpected errors go to Sentry. For a while I thought that covered observability. It covers forensics, which is a third of it.</p>
+<p>Every tool call lands in a per-tenant audit table: tool name, data category, household id, success, duration. No arguments, no payloads. Unexpected errors go to Sentry. For a while I thought that covered observability. It covers forensics, which is a third of it.</p>
 
 <pre><code class="language-ruby"># 1. Forensics: tenant Postgres, every call, no arguments.
 McpAuditLog.create!(
   tool_name:, data_category:, success:, duration_ms:,
-  group_public_id: group_public_id  # stays in the app DB
+  household_public_id: household_public_id  # stays in the app DB
 )</code></pre>
 
-<p>The product side could not answer basic questions: which tenants connected a client, which clients, whether the feature flag converted into usage. That data lives in the product analytics pipeline and the warehouse, neither of which reads the application database. So the server now emits sparse analytics events on connector authorized and connector revoked (connector name and tool groups, no personal data), and the audit rows ride the existing daily export into the warehouse.</p>
+<p>The product side could not answer basic questions: which tenants connected a client, which clients, whether the feature flag converted into usage. That data lives in the product analytics pipeline and the warehouse, neither of which reads the application database. So the server now emits sparse analytics events on connector authorized and connector revoked (connector name and granted scopes, no personal data), and the audit rows ride the existing daily export into the warehouse.</p>
 
 <pre><code class="language-ruby"># 2. Funnel: sparse product events, not per tool call.
 after_action :track_connector_authorized, only: :create
@@ -648,7 +648,7 @@ after_action :track_connector_authorized, only: :create
 def track_connector_authorized
   Analytics.track("MCP Connector Authorized", {
     connector_name: application.name,
-    tool_groups:    access_token.scopes.to_a
+    scopes:         access_token.scopes.to_a
   })
 end
 # Do not: Application.where("scopes LIKE '%mcp%'").count
@@ -658,14 +658,14 @@ end
 
 <ul>
   <li><strong>No analytics event per tool call.</strong> One model turn fans out into several tool calls. Per-call events explode both the event volume and the bill, and the audit table already tells the per-call story.</li>
-  <li><strong>No exporting the group identifier unconditionally.</strong> It looks like an opaque id, but the field accepts custom strings, and some tenants fill it with the family name. An identifier that is sometimes a name is a name. It is nulled in the export unless the tenant has explicitly opted in to identified analytics.</li>
+  <li><strong>No exporting the household identifier unconditionally.</strong> It looks like an opaque id, but the field accepts custom strings, and some tenants fill it with the family name. An identifier that is sometimes a name is a name. It is nulled in the export unless the tenant has explicitly opted in to identified analytics.</li>
 </ul>
 
-<pre><code class="language-ruby"># 3. Warehouse: daily CSV, same path as the REST api_logs.
+<pre><code class="language-ruby"># 3. Warehouse: daily CSV, same path as the REST request logs.
 def mcp_audit_logs_query
   McpAuditLog.select(
     :tool_name, :data_category, :success, :duration_ms,
-    (company.analytics_exports_include_public_id ? :group_public_id : "NULL")
+    (tenant.identified_analytics? ? :household_public_id : "NULL")
   )
 end</code></pre>
 
@@ -695,14 +695,14 @@ InternalTool.descendants
 
 # What I would rather ship: adding a tool is a line in a diff.
 CATALOG = %w[
-  ListAccessibleGroupsTool
+  ListHouseholdsTool
   GetEstateSummaryTool
   QueryOwnershipTool
 ].freeze</code></pre>
 
 <pre><code class="language-ruby">it "accepts arguments: nil (JSON null from the MCP client)" do
   expect {
-    CallPlatformTool.call(tool_name: "list_accessible_groups", arguments: nil, server_context:)
+    CallPlatformTool.call(tool_name: "list_households", arguments: nil, server_context:)
   }.not_to raise_error
 end</code></pre>
 
@@ -732,7 +732,7 @@ end</code></pre>
 end
 
 it "cuts an already-issued token when the tenant flag is off" do
-  company.update!(mcp: false)
+  tenant.update!(mcp_enabled: false)
 
   post "/mcp", headers: bearer(existing_token), params: initialize_payload
 
