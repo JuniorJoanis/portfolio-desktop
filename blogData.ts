@@ -226,7 +226,7 @@ slowest   ██████████████████████  ~3
 
 <p>The server lives in-process, mounted at <code>/mcp</code> on the tenant subdomain. Same Ruby process as the rest of the app. Tools call Pundit policies and ActiveRecord directly, with no HTTP hop through the existing REST API and no second service to operate.</p>
 
-<p>On the wire, a client sees exactly two tools: <code>list_platform_tools</code> for discovery and <code>call_platform_tool</code> for dispatch. Behind them sit around 23 internal tools covering estate inventory, value history, ownership structures, and the advisor view across a whole book of clients. Access to any of them is the intersection of three layers:</p>
+<p>On the wire, a client sees exactly two tools: <code>list_platform_tools</code> for discovery and <code>call_platform_tool</code> for dispatch. Behind them sit around two dozen internal tools covering estate inventory, value history, ownership structures, and the advisor view across a whole book of clients. Access to any of them is the intersection of three layers:</p>
 
 <ol>
   <li><strong>OAuth scopes</strong> the advisor ticked on the consent screen: estate, performance, ownership, detail, advisor</li>
@@ -308,7 +308,7 @@ end</code></pre>
 
 <h2>Four Puma Workers Versus a Stateful Transport</h2>
 
-<p>The first transport was stateful Streamable HTTP, with Redis pub/sub fanning out tool-list-changed notifications across workers. Staging runs <code>WEB_CONCURRENCY=4</code>. Without session affinity, the next POST from a client lands on a worker that has never heard of the session:</p>
+<p>The first transport was stateful Streamable HTTP, with Redis pub/sub fanning out tool-list-changed notifications across workers. Staging runs several Puma workers. Without session affinity, the next POST from a client lands on a worker that has never heard of the session:</p>
 
 <pre><code class="language-text">-32600 Session not found</code></pre>
 
@@ -398,7 +398,7 @@ end</code></pre>
 MCP::Server.new(tools: consented_tools)
 # tools/call "get_advisor_aum" → rejected if not in consented_tools</code></pre>
 
-<p>Then the meta-tools arrived, and the dispatcher looked tools up by scanning all internal tool classes, unfiltered. Registration filtering now scoped nothing. A connector could reach all 23 tools through dispatch regardless of what the advisor had approved. Two correct designs had merged into one broken one, and neither change was wrong in isolation.</p>
+<p>Then the meta-tools arrived, and the dispatcher looked tools up by scanning all internal tool classes, unfiltered. Registration filtering now scoped nothing. A connector could reach every internal tool through dispatch regardless of what the advisor had approved. Two correct designs had merged into one broken one, and neither change was wrong in isolation.</p>
 
 <pre><code class="language-ruby"># After dispatch, this no longer means anything:
 MCP::Server.new(tools: [ListPlatformTools, CallPlatformTool])
@@ -491,7 +491,7 @@ end</code></pre>
 
 <h2>Consent Is a Security Boundary, and the Form Will Lie to You</h2>
 
-<p>The first consent screen grouped tools into checkboxes that mixed two different axes. Some groups split by domain: ownership, performance, the advisor book. Others split by depth: overview versus beneficiaries, policyholders, and legal clauses. The result was a screen where ticking one box while leaving a similar-sounding one unticked granted access to donation clauses while declining the portfolio list. That is not a question a human can answer correctly.</p>
+<p>The first consent screen grouped tools into checkboxes that mixed two different axes. Some groups split by domain: ownership, performance, the advisor book. Others split by depth: overview versus the legal and beneficiary detail underneath. The result was a screen where ticking one box while leaving a similar-sounding one unticked granted access to the fine print while declining the portfolio list. That is not a question a human can answer correctly.</p>
 
 <p>I rebuilt the vocabulary so each checkbox is one axis: a base group that is always on, then estate, performance, ownership, advisor, and a separate detail permission that explicitly unlocks depth. Ticking nothing fails closed to the directory tools, so an empty consent still produces a connector that can explain itself rather than a dead one.</p>
 
@@ -611,9 +611,9 @@ end</code></pre>
 <ul>
   <li>White text on the Allow button failed WCAG AA contrast against the stock brand blue. The server now picks the more legible of white and near-black per tenant, and a spec asserts the 4.5 to 1 ratio.</li>
   <li>Hover states are an inset overlay rather than a second brand color, so a single rule serves dark-on-light and light-on-dark brands.</li>
-  <li>Dark mode desaturated one tenant deep navy into grey, making Allow indistinguishable from Deny. Relative color syntax in oklch keeps the chroma, with server-computed fallbacks for browsers that lack it.</li>
+  <li>Dark mode desaturated one tenant's dark primary color into grey, making Allow indistinguishable from Deny. Relative color syntax in oklch keeps the chroma, with server-computed fallbacks for browsers that lack it.</li>
   <li>One brand font family has no 600 weight, and requesting a missing weight fails the entire Google Fonts stylesheet, not just that weight.</li>
-  <li>One tenant self-hosts its corporate font through the app bundler, which these standalone pages cannot reach. It degrades to the next family in the stack. Documented and accepted.</li>
+  <li>One tenant self-hosts its brand font through the app bundler, which these standalone pages cannot reach. It degrades to the next family in the stack. Documented and accepted.</li>
 </ul>
 
 <pre><code class="language-css">/* Pull only what the page uses. Do not emit --secondary: it paints Deny. */
@@ -627,8 +627,8 @@ end</code></pre>
   contrast(hex, "#ffffff") >= 4.5 ? "#ffffff" : "#111111"
 end
 
-# Lato has no 600. Requesting it 400s the whole stylesheet.
-# fonts.googleapis.com/css2?family=Lato:wght@400;700</code></pre>
+# This family has no 600 weight. Requesting it 400s the whole stylesheet.
+# fonts.googleapis.com/css2?family=Brand+Font:wght@400;700</code></pre>
 
 <h2>Observability Is Three Jobs, Not One Table</h2>
 
@@ -671,7 +671,7 @@ end</code></pre>
 
 <p>One measurement subtlety: counting connected connectors by querying OAuth application rows is not the same as tracking consent. An application exists from the moment of registration, before anyone clicks Allow, and revocation is a different verb from deletion. Track the authorize and revoke actions as events, not the rows.</p>
 
-<p>A Ruby-specific gap: Sentry publishes MCP instrumentation for Node and Python and nothing for Ruby, so tracing is hand-rolled. And because the rest of the app samples traces at 5 percent, the MCP endpoints need their own 100 percent sample rate or a handful of daily requests never shows up in a trace. That part is still on the to-do list.</p>
+<p>A Ruby-specific gap: Sentry publishes MCP instrumentation for Node and Python and nothing for Ruby, so tracing is hand-rolled. And because the rest of the app samples traces aggressively, the MCP endpoints need their own full sample rate or a handful of daily requests never shows up in a trace. That part is still on the to-do list.</p>
 
 <h2>Assorted Sharp Edges</h2>
 
@@ -743,7 +743,7 @@ end</code></pre>
 
 <ul>
   <li>Hand-roll OAuth next to a mature OAuth library.</li>
-  <li>Ship 23 REST-shaped list and detail tools and then invent a grouping layer to explain them on the consent screen. The groups were the taxonomy that should have shipped as the tools.</li>
+  <li>Ship two dozen REST-shaped list and detail tools and then invent a grouping layer to explain them on the consent screen. The groups were the taxonomy that should have shipped as the tools.</li>
   <li>Enforce authorization through registration and then add a dispatcher that ignores the registration list.</li>
   <li>Rescue StandardError and hand the message to a language model.</li>
   <li>Assume PKCE is enforced because the initializer says so.</li>
